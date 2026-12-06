@@ -1,0 +1,33 @@
+// Breakpoints.
+//
+// Mobile first : les styles de base sont ceux du telephone, les media queries
+// montent. On n'ecrit jamais de `max-width`.
+//
+// Peu de paliers, et nommes par ce qu'ils CHANGENT plutot que par une taille :
+// une echelle `$xs` -> `$xxl` ne dit pas a quoi sert chaque palier, et on
+// finit par en utiliser trois au hasard.
+
+$bp-tablet: 768px; // Navigation horizontale, grille 2 colonnes
+$bp-desktop: 1200px; // Grille 3 colonnes
+
+/// A partir de la tablette.
+@mixin tablet {
+  @media (width >= #{$bp-tablet}) {
+    @content;
+  }
+}
+
+/// A partir du desktop.
+@mixin desktop {
+  @media (width >= #{$bp-desktop}) {
+    @content;
+  }
+}
+
+/// Palier sur mesure, pour le cas que les deux breakpoints ne couvrent pas.
+/// A utiliser avec parcimonie : si un palier revient, il merite un nom.
+@mixin from($width) {
+  @media (width >= #{$width}) {
+    @content;
+  }
+}

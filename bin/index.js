@@ -3,11 +3,26 @@
 
 const { execSync } = require('node:child_process');
 const fs = require('node:fs');
+const path = require('node:path');
 
-// (en minuscules). Le package est public sur npmjs — aucune configuration
-// de registre ni de token n'est necessaire sur la machine.
+// Le package est public sur npmjs — aucune configuration de registre ni de
+// token n'est necessaire sur la machine.
 const CONFIG_PKG = '@valentindft/ng-base-config';
 const CONFIG_PKG_VERSION_RANGE = '^1.0.0';
+
+// Prefix de selecteur par defaut, le meme sur tous mes projets.
+const DEFAULT_PREFIX = 'app';
+
+// Alias de chemin, pour que tout import qui franchit une couche soit lisible
+// au lieu de remonter en '../../../'.
+const PATH_ALIASES = {
+  '@core/*': ['./src/app/core/*'],
+  '@features/*': ['./src/app/features/*'],
+  '@shared/*': ['./src/app/shared/*'],
+  '@env': ['./src/environments/environment'],
+};
+
+const TEMPLATES_DIR = path.join(__dirname, '..', 'templates');
 
 function run(cmd) {
   console.log(`\n> ${cmd}`);
@@ -16,12 +31,9 @@ function run(cmd) {
 
 function parseArgs(argv) {
   const [name, ...rest] = argv;
-  const opts = { prefix: null };
+  const opts = { prefix: DEFAULT_PREFIX };
   for (const arg of rest) {
     if (arg.startsWith('--prefix=')) opts.prefix = arg.slice('--prefix='.length);
-  }
-  if (!opts.prefix) {
-    opts.prefix = (name || 'app').replace(/[^a-zA-Z]/g, '').slice(0, 3).toLowerCase() || 'app';
   }
   return { name, ...opts };
 }
@@ -36,7 +48,8 @@ const { name, prefix } = parseArgs(process.argv.slice(2));
 
 if (!name) {
   console.error('Usage: create-ng-app <nom-app> [--prefix=xxx]');
-  console.error('Exemple: create-ng-app nextframe --prefix=ngf');
+  console.error('Exemple: create-ng-app nextframe');
+  console.error(`--prefix est une exception : le defaut est '${DEFAULT_PREFIX}' sur tous les projets.`);
   process.exit(1);
 }
 
@@ -49,6 +62,13 @@ process.chdir(name);
 
 // Renomme la branche 'master' en 'main'
 run('git branch -M main');
+
+// 1bis. `ng new` depose son propre .prettierrc. Il prendrait le pas sur la
+//       config partagee branchee plus bas via la cle "prettier" du
+//       package.json — ou, au mieux, resterait un doublon muet. On le retire.
+for (const f of ['.prettierrc', '.prettierrc.json', '.prettierrc.js', 'prettier.config.js']) {
+  fs.rmSync(f, { force: true });
+}
 
 // 2. Outils de lint/format/git-hooks + la config partagée (npmjs, public)
 run(
@@ -96,7 +116,11 @@ const tsconfig = readJsonC(tsconfigPath);
 const existingExtends = tsconfig.extends
   ? [].concat(tsconfig.extends)
   : [];
-tsconfig.extends = [...existingExtends, `${CONFIG_PKG}/tsconfig/base.json`];
+const sharedTsconfig = `${CONFIG_PKG}/tsconfig/base.json`;
+tsconfig.extends = existingExtends.includes(sharedTsconfig)
+  ? existingExtends
+  : [...existingExtends, sharedTsconfig];
+tsconfig.compilerOptions = { ...(tsconfig.compilerOptions || {}), paths: PATH_ALIASES };
 fs.writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2) + '\n');
 
 // 5bis. Structure de dossiers Angular
@@ -104,6 +128,46 @@ for (const dir of ['core', 'shared', 'features']) {
   fs.mkdirSync(`src/app/${dir}`, { recursive: true });
   fs.writeFileSync(`src/app/${dir}/.gitkeep`, '');
 }
+
+// 5ter. src/environments/ — pour que l'alias @env resolve
+run('npx ng generate environments');
+
+// 5quater. Theme SCSS : tokens, breakpoints, mixins, reset, barrel.
+//          `src/styles` part en includePaths, donc un composant fait
+//          `@use 'theme' as *;` sans chemin relatif.
+fs.mkdirSync('src/styles', { recursive: true });
+const stylesTemplates = path.join(TEMPLATES_DIR, 'styles');
+for (const file of fs.readdirSync(stylesTemplates)) {
+  fs.copyFileSync(path.join(stylesTemplates, file), `src/styles/${file}`);
+}
+
+fs.writeFileSync(
+  'src/styles.scss',
+  `// Styles globaux.
+//
+// Ce fichier ne porte que le document : reset et typographie de base. Tout le
+// reste vit dans les styles de composants, qui consomment le theme via
+// \`@use 'theme' as *;\` (resolu par stylePreprocessorOptions.includePaths).
+//
+// Les chemins sont relatifs ici : ce fichier est a la racine de src/, hors du
+// dossier styles/ declare en load path.
+
+@use './styles/reset';
+`,
+);
+
+// 5quinquies. angular.json — declare src/styles en load path Sass
+const ngJsonPath = 'angular.json';
+const ngJson = JSON.parse(fs.readFileSync(ngJsonPath, 'utf8'));
+const project = Object.values(ngJson.projects)[0];
+const targets = project.architect || project.targets;
+// Uniquement sur `build` : la cible `test` ne declare aucune option et herite
+// de `build`. Lui en ajouter casserait cet heritage.
+targets.build.options = {
+  ...(targets.build.options || {}),
+  stylePreprocessorOptions: { includePaths: ['src/styles'] },
+};
+fs.writeFileSync(ngJsonPath, JSON.stringify(ngJson, null, 2) + '\n');
 
 // 6. .nvmrc — fixe la version Node pour nvm, Vercel et Netlify
 fs.writeFileSync('.nvmrc', '24\n');

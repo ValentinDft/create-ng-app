@@ -1,0 +1,117 @@
+// Tokens de design du projet.
+//
+// Les valeurs ci-dessous sont des PLACEHOLDERS neutres, juste de quoi que le
+// reset et les mixins compilent. A remplacer par les tokens du projet des que
+// l'identite visuelle existe.
+//
+// Source de verite : la page Notion « Design & tokens » du projet.
+// Circuit : maquette (Claude Design / Figma) -> page Notion -> ce fichier.
+// Jamais l'inverse.
+//
+// Regle de nommage : par ROLE, pas par valeur. `$color-bg-input`, pas
+// `$color-ivoire`. `$font-size-card-title`, pas `$font-size-14`.
+
+// ---------------------------------------------------------------------------
+// Surfaces
+// ---------------------------------------------------------------------------
+
+$color-bg: #ffffff;
+$color-bg-card: #f7f7f7;
+$color-bg-hover: #efefef;
+
+// ---------------------------------------------------------------------------
+// Couleurs de marque
+// ---------------------------------------------------------------------------
+
+$color-primary: #1f2933;
+
+// Une couleur de marque utilisee a la fois en surface et en texte demande DEUX
+// tokens : seuil de contraste 3:1 pour une surface ou un anneau de focus,
+// 4,5:1 pour du texte. Calculer le ratio sur le fond le plus sombre ou la
+// couleur peut atterrir, pas sur la page.
+$color-accent: #0066cc;
+$color-accent-text: #0053a6;
+
+// ---------------------------------------------------------------------------
+// Texte
+// ---------------------------------------------------------------------------
+
+$color-text-primary: #1a1a1a;
+$color-text-secondary: #4a4a4a;
+$color-text-muted: #666666;
+$color-text-on-primary: #ffffff;
+
+// ---------------------------------------------------------------------------
+// Bordures
+// ---------------------------------------------------------------------------
+
+$color-border: rgb(0 0 0 / 12%);
+$color-border-strong: #c7c7c7;
+
+// La bordure est ce qui identifie un champ : elle doit tenir 3:1 sur la
+// surface qui l'entoure (WCAG 1.4.11).
+$color-border-control: #6b6e72;
+
+// ---------------------------------------------------------------------------
+// Focus
+// ---------------------------------------------------------------------------
+
+$color-focus: $color-accent;
+$color-focus-on-dark: #ffffff;
+$focus-ring-width: 2px;
+$focus-ring-offset: 2px;
+
+// ---------------------------------------------------------------------------
+// Typographie
+// ---------------------------------------------------------------------------
+
+$font-sans: system-ui, -apple-system, sans-serif;
+
+$font-size-label: 0.75rem;
+$font-size-body: 1rem;
+$font-size-card-title: 1.125rem;
+$font-size-title: 1.5rem;
+
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+
+$line-height-tight: 1.2;
+$line-height-base: 1.5;
+
+// ---------------------------------------------------------------------------
+// Formes
+// ---------------------------------------------------------------------------
+
+$radius-card: 8px;
+$radius-input: 8px;
+$border-width: 1px;
+
+// Zone de tap minimale sur un controle mobile.
+$tap-target-min: 44px;
+
+// ---------------------------------------------------------------------------
+// Espacements — echelle de 4px
+// ---------------------------------------------------------------------------
+
+$space-xxs: 0.25rem; // 4px
+$space-xs: 0.5rem; // 8px
+$space-sm: 0.75rem; // 12px
+$space-md: 1rem; // 16px
+$space-lg: 1.5rem; // 24px
+$space-xl: 2rem; // 32px
+
+// ---------------------------------------------------------------------------
+// Elevation, empilement, transitions
+// ---------------------------------------------------------------------------
+
+$shadow-card: 0 1px 2px rgb(0 0 0 / 6%);
+$shadow-raised: 0 2px 8px rgb(0 0 0 / 12%);
+
+$z-sticky: 10;
+$z-nav: 100;
+$z-overlay: 200;
+
+$duration-fast: 120ms;
+$duration-base: 200ms;
+$easing-standard: cubic-bezier(0.2, 0, 0.2, 1);

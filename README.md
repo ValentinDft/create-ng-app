@@ -27,9 +27,11 @@ angular-base-toolkit/
 Flux d'exécution :
 
 ```
-npx create-ng-app <nom> --prefix=<xxx>
+npx @valentindft/create-ng-app <nom>
         │
-        ├─ 1. ng new <nom> --style=scss --routing
+        ├─ 1. ng new <nom> --style=scss --routing, puis git branch -M main
+        │
+        ├─ 1bis. Supprime le .prettierrc déposé par ng new
         │
         ├─ 2. npm install -D ng-base-config + eslint + prettier + husky + lint-staged + stylelint
         │
@@ -37,15 +39,20 @@ npx create-ng-app <nom> --prefix=<xxx>
         │
         ├─ 4. Modifie package.json
         │       ├── prettier  ───────────────────► @valentindft/ng-base-config/prettier
-        │       └── scripts: lint, format
+        │       └── scripts: lint, lint:styles, format
         │
         ├─ 4bis. Génère lint-staged.config.cjs ──► @valentindft/ng-base-config/lint-staged
         │
         ├─ 4ter. Génère stylelint.config.cjs ────► @valentindft/ng-base-config/stylelint
         │
         ├─ 5. Modifie tsconfig.json extends ─────► @valentindft/ng-base-config/tsconfig/base.json
+        │       └── + alias @core/* @features/* @shared/* @env
         │
         ├─ 5bis. Crée src/app/core/ shared/ features/
+        │
+        ├─ 5ter. ng generate environments (pour que @env résolve)
+        │
+        ├─ 5quater. Copie templates/styles/ → src/styles/ + includePaths (build)
         │
         ├─ 6. Crée .nvmrc (Node 24)
         │
@@ -74,13 +81,13 @@ Rien à configurer. `create-ng-app` et `ng-base-config` sont tous les deux publi
 ## Utilisation
 
 ```bash
-npx @valentindft/create-ng-app <nom-app> --prefix=<prefix>
+npx @valentindft/create-ng-app <nom-app>
 ```
 
 Équivalent via le raccourci `npm init` (npm résout `@scope/ng-app` vers `@scope/create-ng-app`) :
 
 ```bash
-npm init @valentindft/ng-app <nom-app> -- --prefix=<prefix>
+npm init @valentindft/ng-app <nom-app>
 ```
 
 ### Arguments
@@ -88,13 +95,13 @@ npm init @valentindft/ng-app <nom-app> -- --prefix=<prefix>
 | Argument | Obligatoire | Description |
 |----------|-------------|-------------|
 | `<nom-app>` | oui | Nom du dossier et du projet Angular |
-| `--prefix=<xxx>` | non | Prefix des sélecteurs de composants/directives (ex: `ngf`, `mgr`). Si omis, déduit des 3 premières lettres du nom. |
+| `--prefix=<xxx>` | non | Prefix des sélecteurs de composants/directives. Défaut : `app`, et c'est la convention sur tous mes projets — ne le changer que pour un cas particulier. |
 
 ### Exemples
 
 ```bash
-npx @valentindft/create-ng-app nextframe --prefix=ngf
-npx @valentindft/create-ng-app mongarage --prefix=mgr
+npx @valentindft/create-ng-app nextframe
+npx @valentindft/create-ng-app mongarage
 ```
 
 ### Alias recommandé (`.zshrc` / `.bashrc`)
@@ -108,7 +115,7 @@ Le suffixe `@latest` évite que `npx` réutilise indéfiniment une version mise 
 Puis :
 
 ```bash
-create-ng-app nextframe --prefix=ngf
+create-ng-app nextframe
 ```
 
 ---
@@ -122,24 +129,38 @@ Après exécution, le projet a cette structure (en plus du scaffold Angular stan
 ├── .nvmrc                         ← Node 24 (lu par nvm, Vercel, Netlify)
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                 ← lint + test sur chaque push/PR vers main
-├── eslint.config.mjs              ← factory ng-base-config/eslint avec le prefix
+│       └── ci.yml                 ← lint + lint:styles + test sur push/PR vers main
+├── eslint.config.mjs              ← factory ng-base-config/eslint, prefix 'app'
 ├── stylelint.config.cjs           ← pointe vers ng-base-config/stylelint
 ├── lint-staged.config.cjs         ← pointe vers ng-base-config/lint-staged
 ├── tsconfig.json                  ← extends ng-base-config/tsconfig/base.json
+│                                    + alias @core/* @features/* @shared/* @env
 ├── package.json
 │   ├── prettier                   → "@valentindft/ng-base-config/prettier"
 │   └── scripts
 │       ├── lint                   → "eslint ."
+│       ├── lint:styles            → "stylelint \"**/*.{scss,css}\""
 │       └── format                 → "prettier --write ."
 ├── .husky/
 │   ├── pre-commit                 → "npx lint-staged"
-│   └── pre-push                   → "npm test --watch=false --browsers=ChromeHeadless"
-└── src/app/
-    ├── core/                      ← guards, interceptors, services globaux
-    ├── shared/                    ← components/pipes/directives réutilisables
-    └── features/                  ← modules fonctionnels
+│   └── pre-push                   → "npm test -- --watch=false"
+└── src/
+    ├── styles.scss                ← ne porte que le document (@use './styles/reset')
+    ├── styles/                    ← thème, déclaré en includePaths
+    │   ├── _variables.scss        ← tokens (placeholders à remplacer)
+    │   ├── _breakpoints.scss      ← $bp-tablet/$bp-desktop + mixins tablet/desktop/from
+    │   ├── _mixins.scss           ← focus-ring, tap-target, visually-hidden, card, badge…
+    │   ├── _reset.scss            ← reset, focus visible, prefers-reduced-motion
+    │   └── _theme.scss            ← barrel : @use 'theme' as *; depuis un composant
+    ├── environments/              ← via `ng generate environments`, pour l'alias @env
+    └── app/
+        ├── core/                  ← guards, services globaux, models, utils, mocks
+        ├── shared/                ← components/pipes/directives réutilisables
+        └── features/              ← un dossier par feature
 ```
+
+Le `.prettierrc` déposé par `ng new` est **supprimé** : la config Prettier vient
+de la clé `prettier` du `package.json`, et un fichier local ferait doublon.
 
 ### Stack commune à tous les projets générés
 

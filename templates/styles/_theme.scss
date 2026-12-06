@@ -1,0 +1,24 @@
+// Point d'entree unique du theme pour les styles de composants.
+//
+// `src/styles` est declare en `stylePreprocessorOptions.includePaths` dans
+// angular.json, donc depuis n'importe quel composant, sans chemin relatif a
+// recompter :
+//
+//   @use 'theme' as *;
+//
+//   .vehicle-card {
+//     @include card;
+//     padding: $space-md;
+//
+//     @include tablet {
+//       padding: $space-lg;
+//     }
+//   }
+//
+// Regle : aucune couleur, taille, rayon, duree ni breakpoint en dur dans un
+// composant. Seules les valeurs propres a un composant (la largeur max de sa
+// card) sont des `$` locaux, declares en tete de son fichier.
+
+@forward 'variables';
+@forward 'breakpoints';
+@forward 'mixins';

@@ -1,0 +1,93 @@
+// Motifs recurrents.
+//
+// Un composant COMPOSE ces mixins plutot que de redeclarer bordures, opacites
+// et regles d'accessibilite. Les mixins qui prennent une couleur attendent une
+// couleur Sass, pas une custom property : les variations d'alpha sont
+// calculees a la compilation.
+//
+// Ce fichier ne contient que les motifs generiques. Les motifs propres au
+// projet (card, badge, alert, bottom-sheet...) s'ajoutent ici au fur et a
+// mesure, en suivant la page Notion « Design & tokens ».
+
+@use 'sass:color';
+@use 'variables' as *;
+
+// ---------------------------------------------------------------------------
+// Accessibilite
+// ---------------------------------------------------------------------------
+
+/// Anneau de focus visible. `$on-dark` pour les surfaces sombres, ou la
+/// couleur d'accent ne tient pas le ratio de 3:1.
+@mixin focus-ring($on-dark: false) {
+  $ring-color: $color-focus;
+
+  @if $on-dark {
+    $ring-color: $color-focus-on-dark;
+  }
+
+  outline: $focus-ring-width solid $ring-color;
+  outline-offset: $focus-ring-offset;
+}
+
+/// Zone de tap d'au moins 44px, exigee sur tous les controles mobiles.
+@mixin tap-target {
+  min-block-size: $tap-target-min;
+  min-inline-size: $tap-target-min;
+}
+
+/// Masque visuellement sans retirer de l'arbre d'accessibilite.
+/// Ne pas remplacer par `display: none`, qui retire l'element aux lecteurs
+/// d'ecran.
+@mixin visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------
+// Typographie
+// ---------------------------------------------------------------------------
+
+/// Chiffres alignes verticalement d'une ligne a l'autre. A utiliser des qu'une
+/// colonne affiche des nombres.
+@mixin numeric($size: $font-size-body) {
+  font-size: $size;
+  font-weight: $font-weight-semibold;
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// ---------------------------------------------------------------------------
+// Surfaces
+// ---------------------------------------------------------------------------
+
+/// Card : fond, bordure, coins arrondis, ombre discrete.
+@mixin card {
+  border: $border-width solid $color-border-strong;
+  border-radius: $radius-card;
+  background-color: $color-bg-card;
+  box-shadow: $shadow-card;
+}
+
+/// Badge de statut : une seule couleur, declinee en fond et bordure par
+/// variation d'alpha. Le texte reste a 100%.
+@mixin badge($badge-color: $color-primary) {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xxs;
+  border: $border-width solid color.change($badge-color, $alpha: 0.25);
+  border-radius: $radius-card;
+  padding: 2px $space-xs;
+  background-color: color.change($badge-color, $alpha: 0.12);
+  color: $badge-color;
+  font-size: $font-size-label;
+  font-weight: $font-weight-semibold;
+}
