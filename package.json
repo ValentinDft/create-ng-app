@@ -1,6 +1,6 @@
 {
   "name": "@valentindft/create-ng-app",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Scaffold un nouveau projet Angular avec la config ESLint/Prettier/TS/Stylelint/Husky commune",
   "license": "MIT",
   "author": "Valentin Duffet",

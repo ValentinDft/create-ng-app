@@ -3,7 +3,7 @@
 CLI personnel pour scaffolder un nouveau projet Angular avec la dernière version d'Angular CLI + toute la config qualité commune ([`@valentindft/ng-base-config`](https://www.npmjs.com/package/@valentindft/ng-base-config)) branchée d'emblée.
 
 ```bash
-npx @valentindft/create-ng-app <nom-app> --prefix=<xxx>
+npx @valentindft/create-ng-app <nom-app>
 ```
 
 ---
@@ -59,7 +59,7 @@ npx @valentindft/create-ng-app <nom>
         ├─ 7. Crée .github/workflows/ci.yml (lint + test sur push/PR)
         │
         ├─ 8. npx husky init + hook pre-commit → npx lint-staged
-        │             └── hook pre-push → npm test
+        │             └── hook pre-push → npm test -- --watch=false
         │
         └─ 9. git commit initial
 ```
@@ -253,7 +253,7 @@ Comme pour `ng-base-config`, la publication est automatique via GitHub Actions �
 ```bash
 # 1. bumper "version" dans package.json
 git add -A && git commit -m "feat: ..."
-git tag v1.0.1
+git tag vX.Y.Z
 git push && git push --tags
 ```
 

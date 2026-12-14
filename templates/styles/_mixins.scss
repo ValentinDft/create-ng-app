@@ -1,23 +1,15 @@
-// Motifs recurrents.
+// Recurring patterns. A component composes these rather than redeclaring
+// borders, alphas and accessibility rules. Mixins taking a color expect a Sass
+// color, not a custom property: alpha variants are computed at build time.
 //
-// Un composant COMPOSE ces mixins plutot que de redeclarer bordures, opacites
-// et regles d'accessibilite. Les mixins qui prennent une couleur attendent une
-// couleur Sass, pas une custom property : les variations d'alpha sont
-// calculees a la compilation.
-//
-// Ce fichier ne contient que les motifs generiques. Les motifs propres au
-// projet (card, badge, alert, bottom-sheet...) s'ajoutent ici au fur et a
-// mesure, en suivant la page Notion « Design & tokens ».
+// Project-specific patterns (alert, bottom-sheet…) get added here as they
+// appear.
 
 @use 'sass:color';
 @use 'variables' as *;
 
-// ---------------------------------------------------------------------------
-// Accessibilite
-// ---------------------------------------------------------------------------
-
-/// Anneau de focus visible. `$on-dark` pour les surfaces sombres, ou la
-/// couleur d'accent ne tient pas le ratio de 3:1.
+/// Visible focus ring. `$on-dark` for dark surfaces, where the accent color
+/// does not hold 3:1.
 @mixin focus-ring($on-dark: false) {
   $ring-color: $color-focus;
 
@@ -29,15 +21,13 @@
   outline-offset: $focus-ring-offset;
 }
 
-/// Zone de tap d'au moins 44px, exigee sur tous les controles mobiles.
 @mixin tap-target {
   min-block-size: $tap-target-min;
   min-inline-size: $tap-target-min;
 }
 
-/// Masque visuellement sans retirer de l'arbre d'accessibilite.
-/// Ne pas remplacer par `display: none`, qui retire l'element aux lecteurs
-/// d'ecran.
+/// Hides visually without leaving the accessibility tree — unlike
+/// `display: none`, which takes the element away from screen readers.
 @mixin visually-hidden {
   position: absolute;
   overflow: hidden;
@@ -47,12 +37,7 @@
   white-space: nowrap;
 }
 
-// ---------------------------------------------------------------------------
-// Typographie
-// ---------------------------------------------------------------------------
-
-/// Chiffres alignes verticalement d'une ligne a l'autre. A utiliser des qu'une
-/// colonne affiche des nombres.
+/// Figures that line up column to column. Use wherever numbers are displayed.
 @mixin numeric($size: $font-size-body) {
   font-size: $size;
   font-weight: $font-weight-semibold;
@@ -65,11 +50,6 @@
   text-overflow: ellipsis;
 }
 
-// ---------------------------------------------------------------------------
-// Surfaces
-// ---------------------------------------------------------------------------
-
-/// Card : fond, bordure, coins arrondis, ombre discrete.
 @mixin card {
   border: $border-width solid $color-border-strong;
   border-radius: $radius-card;
@@ -77,8 +57,7 @@
   box-shadow: $shadow-card;
 }
 
-/// Badge de statut : une seule couleur, declinee en fond et bordure par
-/// variation d'alpha. Le texte reste a 100%.
+/// Status badge: one color, declined into fill and border by alpha variation.
 @mixin badge($badge-color: $color-primary) {
   display: inline-flex;
   align-items: center;

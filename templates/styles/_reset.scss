@@ -1,5 +1,3 @@
-// Reset et styles de base du document.
-
 @use 'theme' as *;
 
 *,
@@ -14,11 +12,10 @@
 }
 
 html {
-  // Hauteur de reference pour le `min-block-size: 100%` du body.
   block-size: 100%;
 
-  // Empeche iOS Safari de grossir le texte en paysage. Safari ne connait que
-  // la version prefixee, d'ou l'exception au linter.
+  // Keeps iOS Safari from inflating text in landscape. Safari only knows the
+  // prefixed form, hence the linter exception.
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -44,7 +41,6 @@ video {
   max-inline-size: 100%;
 }
 
-// Les controles de formulaire n'heritent pas de la police par defaut.
 button,
 input,
 select,
@@ -60,24 +56,20 @@ button {
   cursor: pointer;
 }
 
-// Le soulignement est conserve : l'information ne doit jamais etre portee par
-// la seule couleur.
+// Underline stays: information must never rest on color alone.
 a {
   color: $color-accent-text;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-// Safari retire le role `list` des qu'on enleve les puces, donc VoiceOver
-// n'annonce plus « liste de 4 elements ». Toute liste semantique doit porter
-// `role="list"` dans son template.
+// Safari drops the `list` role once the bullets go, so VoiceOver stops
+// announcing the item count. Semantic lists must carry `role="list"`.
 ul,
 ol {
   list-style: none;
 }
 
-// Focus visible partout, au clavier comme au lecteur d'ecran. Les composants
-// poses sur une surface sombre surchargent avec `focus-ring($on-dark: true)`.
 :focus-visible {
   @include focus-ring;
 }
